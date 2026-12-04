@@ -4,18 +4,36 @@ Open entrenador
 Open equipo
 
 Class centrenadorDataDictionary is a DataDictionary
-    
+
     Procedure Construct_Object
         Forward Send Construct_Object
         Set Main_File to entrenador.File_Number
 
         Set Add_Server_File to equipo.File_Number
+        Set ParentNullAllowed equipo.File_Number to True
 
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // ===== Sprint 3 =====
+        Set Protect_Key_State to True
+        Set Key_Field_State Field entrenador.ID to True
+
+        Set Field_Option Field entrenador.Nombre   DD_DisplayOnly to True
+        Set Field_Option Field entrenador.Apellido DD_DisplayOnly to True
+
+        Set Field_Option Field entrenador.Nombre   DD_Required to True
+        Set Field_Option Field entrenador.Apellido DD_Required to True
+    End_Procedure
+
+    // Justo antes de la escritura fisica: si EquipoID = 0 -> NULL real
+    Procedure Save_Main_File
+        If (entrenador.EquipoID = 0) Begin
+            Set_Attribute DF_FIELD_IS_NULL of entrenador.File_Number 5 to True
+        End
+        Forward Send Save_Main_File
     End_Procedure
 
 End_Class

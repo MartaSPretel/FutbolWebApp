@@ -8,6 +8,8 @@ Use cWebMenuItem.pkg
 Use cWebCombo.pkg
 Use cjugadorDataDictionary.dd
 
+Open CodeMast
+
 Object oZoomJugador is a cWebView
 
     Object oJugador_DD is a cjugadorDataDictionary
@@ -19,6 +21,7 @@ Object oZoomJugador is a cWebView
     Set peViewType to vtZoom
     Set pbShowCaption to False
     Set Verify_Save_msg to 0
+
     Set psCaption to "Jugador"
     Set piMaxWidth to 1024
     Set piColumnCount to 12
@@ -41,11 +44,24 @@ Object oZoomJugador is a cWebView
             Set peLabelPosition to lpTop
         End_Object
 
-        Object oForm_Nacionalidad is a cWebForm
+        // ===== Sprint 3: Nacionalidad como desplegable (CodeMast, tipo NACION) =====
+        Object oCombo_Nacionalidad is a cWebCombo
             Entry_Item Jugador.Nacionalidad
             Set piColumnSpan to 6
             Set psLabel to "Nacionalidad:"
             Set peLabelPosition to lpTop
+
+            Procedure OnFill
+                Forward Send OnFill
+                Send AddComboItem "" ""
+                Clear CodeMast
+                Move "NACION" to CodeMast.Type
+                Find GE CodeMast by 1
+                While (Found and (Trim(CodeMast.Type) = "NACION"))
+                    Send AddComboItem CodeMast.Description CodeMast.Description
+                    Find GT CodeMast by 1
+                Loop
+            End_Procedure
         End_Object
 
         Object oCombo_Equipo is a cWebCombo
@@ -55,7 +71,6 @@ Object oZoomJugador is a cWebView
             Set peLabelPosition to lpTop
         End_Object
 
-        // === CASO Undefined: boton del jugador al listado de posiciones ===
         Object oVerPosicionesBtn is a cWebButton
             Set psCaption to "Posiciones"
             Set piColumnSpan to 12
