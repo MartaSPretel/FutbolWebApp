@@ -15,7 +15,7 @@ Object oWebApp is a cWebApp
     // It is important to set this so that all views will default
     // to drill down style views.
     Set peApplicationStyle to wvsDrillDown   
-    Set peApplicationStateMode to asmHistoryAndUrls 
+    Set peApplicationStateMode to asmHistoryAndUrls
     Set psEncryptPassword to ">0jRe=XHXn-LQm&1Gw<*0d3pX>w=q}dyb=izN&c@"
 
     Object oViewStack is a cWebViewStack
