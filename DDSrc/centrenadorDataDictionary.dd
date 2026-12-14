@@ -3,6 +3,10 @@
 Open entrenador
 Open equipo
 
+Object oNacionValidation is a CodeValidationTable
+    Set Type_Value to "NACION"
+End_Object
+
 Class centrenadorDataDictionary is a DataDictionary
 
     Procedure Construct_Object
@@ -26,6 +30,8 @@ Class centrenadorDataDictionary is a DataDictionary
 
         Set Field_Option Field entrenador.Nombre   DD_Required to True
         Set Field_Option Field entrenador.Apellido DD_Required to True
+
+        Set Field_Value_Table Field entrenador.Nacionalidad to oNacionValidation
     End_Procedure
 
     // Justo antes de la escritura fisica: si EquipoID = 0 -> NULL real
