@@ -11,7 +11,6 @@ Use centrenadorDataDictionary.dd
 
 Object oSelectEntrenador is a cWebView
 
-    // Your DDO structure will go here
     Object oEntrenador_DD is a centrenadorDataDictionary
     End_Object
     Set Main_DD to oEntrenador_DD
@@ -34,6 +33,9 @@ Object oSelectEntrenador is a cWebView
         Set psCSSClass to "MobileList"
         Set piSortColumn to 0
         Set pbShowHeader to False
+
+        // ===== Arreglo navegacion: registrar la ruta de la fila hacia la ficha =====
+        WebRegisterPath ntNavigateForward oZoomEntrenador
 
         Object oColApellido is a cWebColumn
             Entry_Item Entrenador.Apellido
@@ -71,7 +73,6 @@ Object oSelectEntrenador is a cWebView
         End_Object
 
         Procedure OnRowClick String sRowID
-
             tWebNavigateData NavigateData
             Get GetNavigateData to NavigateData
             Case Begin
@@ -86,7 +87,6 @@ Object oSelectEntrenador is a cWebView
                 Case Else // must be nfUndefined
                     Send NavigateForward of oZoomEntrenador Self
             Case End
-
         End_Procedure
 
         Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
@@ -100,7 +100,6 @@ Object oSelectEntrenador is a cWebView
         Object oSearch is a cWebMenuItem
             Set psCaption to C_$Search
             Set psCSSClass to "WebPromptMenuItem"
-        
             Procedure OnClick
                 Send Search of oList
             End_Procedure            
@@ -126,26 +125,21 @@ Object oSelectEntrenador is a cWebView
             Set psCaption to C_$Top
             Set peActionDisplay to adMenu
             Set pbBeginGroup to True             
-        
             Procedure OnClick
                 Send MoveToFirstRow of oList
             End_Procedure
-            
         End_Object
 
         Object oFindLast is a cWebMenuItem
             Set psCaption to C_$Bottom
             Set peActionDisplay to adMenu             
-        
             Procedure OnClick
                 Send MoveToLastRow of oList
             End_Procedure
-            
         End_Object
     End_Object
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
-
         Case Begin
             Case (NavigateData.eNavigateType=nfFromParent)
                 Case Break
@@ -155,7 +149,6 @@ Object oSelectEntrenador is a cWebView
                 Case Break
             Case Else // must be nfUndefined
         Case End
-        
     End_Procedure
 
 End_Object
