@@ -62,18 +62,6 @@ Object oZoomEntrenador is a cWebView
             Set piColumnSpan to 6
             Set psLabel to "Nacionalidad:"
             Set peLabelPosition to lpTop
-
-            Procedure OnFill
-                Forward Send OnFill
-                Send AddComboItem "" ""
-                Clear CodeMast
-                Move "NACION" to CodeMast.Type
-                Find GE CodeMast by 1
-                While (Found and (Trim(CodeMast.Type) = "NACION"))
-                    Send AddComboItem CodeMast.Description CodeMast.Description
-                    Find GT CodeMast by 1
-                Loop
-            End_Procedure
         End_Object
 
         // Equipo: combo de PADRE (muestra el nombre, encuentra el equipo al elegir)
