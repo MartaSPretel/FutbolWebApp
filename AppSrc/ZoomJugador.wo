@@ -3,10 +3,14 @@ Use cWebPanel.pkg
 Use cWebForm.pkg 
 Use cWebGroup.pkg
 Use cWebButton.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
 Use cWebMenuGroup.pkg 
 Use cWebMenuItem.pkg
 Use cWebCombo.pkg
 Use cjugadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
 
 Open CodeMast
 
@@ -14,6 +18,16 @@ Object oZoomJugador is a cWebView
 
     Object oJugador_DD is a cjugadorDataDictionary
     End_Object
+
+    Object oPosicion_DD is a cposicionDataDictionary
+    End_Object
+
+    Object oJugadorPosicion_DD is a cjugadorposicionDataDictionary
+        Set DDO_Server to oJugador_DD
+        Set DDO_Server to oPosicion_DD
+        Set Constrain_File to jugador.File_Number
+    End_Object
+
     Set Main_DD to oJugador_DD
     Set Server  to oJugador_DD
 
@@ -59,13 +73,26 @@ Object oZoomJugador is a cWebView
             Set peLabelPosition to lpTop
         End_Object
 
-        Object oVerPosicionesBtn is a cWebButton
-            Set psCaption to "Posiciones"
+        Object oEditarPosicionesBtn is a cWebButton
+            Set psCaption to "Editar Posiciones"
             Set piColumnSpan to 12
-            WebRegisterPath ntNavigateForward oSelectPosicion
+            WebRegisterPath ntNavigateForward oSelectJugadorPosicion
             Procedure OnClick
                 Send NavigatePath
             End_Procedure
+        End_Object
+
+        // ===== Sprint 5: lista (solo lectura) con las posiciones del jugador =====
+        Object oListPosiciones is a cWebList
+            Set piColumnSpan to 12
+            Set pbShowHeader to True
+            Set Server to oJugadorPosicion_DD
+
+            Object oColPos is a cWebColumn
+                Entry_Item Posicion.Nombre
+                Set psCaption to "Posiciones del jugador"
+                Set peAlign to alignLeft
+            End_Object
         End_Object
 
     End_Object 
@@ -153,6 +180,7 @@ Object oZoomJugador is a cWebView
                 Case Break
             Case Else
         Case End
+        Send Find of oJugadorPosicion_DD FIRST_RECORD 2
         Send SetActionButtons
     End_Procedure
 
