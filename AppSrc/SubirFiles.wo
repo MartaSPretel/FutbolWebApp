@@ -1,0 +1,104 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+
+Object oSubirFiles is a cWebView
+    Set peWebViewStyle to wvsDrillDown
+    Set psCaption to "Subir ficheros"
+    Set piMaxWidth to 1024
+    Set piColumnCount to 12
+
+    // Misma ruta que registra el WebResourceManager: ...\Data\Uploads\
+    Function CarpetaBase Returns String
+        String sData
+        Get psDataPath of (phoWorkspace(ghoApplication)) to sData
+        If (Right(sData, 1) <> "\") Move (sData + "\") to sData
+        Function_Return (sData + "Uploads\")
+    End_Function
+
+    // Devuelve una ruta libre: si el fichero ya existe, anade (1), (2)...
+    Function RutaDestino String sSubCarpeta String sFileName Returns String
+        String sBase sPath sSoloNombre sExt
+        Integer iN
+        Boolean bExiste
+
+        Get CarpetaBase of oSubirFiles to sBase
+        Move (sBase + sSubCarpeta + "\" + sFileName) to sPath
+
+        File_Exist sPath bExiste
+        Move 1 to iN
+        While (bExiste)
+            Move (Left(sFileName, (Length(sFileName) - 4))) to sSoloNombre
+            Move (Right(sFileName, 4)) to sExt
+            Move (sBase + sSubCarpeta + "\" + sSoloNombre + "(" + String(iN) + ")" + sExt) to sPath
+            Move (iN + 1) to iN
+            File_Exist sPath bExiste
+        Loop
+
+        Function_Return sPath
+    End_Function
+
+    // ===== ARRIBA: zonas para arrastrar PDFs =====
+    Object oGrupoBlanco is a cWebGroup
+        Set psCaption to "Arrastra PDFs aqui  ->  BLANCO"
+        Set piColumnSpan to 6
+        Set piColumnCount to 1
+    End_Object
+
+    Object oGrupoNegro is a cWebGroup
+        Set psCaption to "Arrastra PDFs aqui  ->  NEGRO"
+        Set piColumnSpan to 6
+        Set piColumnCount to 1
+    End_Object
+
+    // ===== ABAJO: boton que sube a 'blanco' =====
+    Object oUploadBlanco is a cWebFileUploadButton
+        Set psCaption to "Subir PDF a blanco"
+        Set piColumnSpan to 12
+
+        Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+            String sPath
+            If (Uppercase(Right(sFileName, 4)) <> ".PDF") Function_Return ""
+            If (iBytes > 1048576) Function_Return ""
+            Get RutaDestino of oSubirFiles "blanco" sFileName to sPath
+            Function_Return sPath
+        End_Function
+
+        // Aviso al terminar cada subida
+        Procedure OnFileFinished String sFileName String sLocalPath
+            Forward Send OnFileFinished sFileName sLocalPath
+            Send ShowInfoBox of ghoWebApp ("PDF subido con exito a BLANCO: " + sFileName) "Subida correcta"
+        End_Procedure
+    End_Object
+
+    // ===== Helper de arrastrar/soltar ficheros =====
+    Object oFileDropHelper is a cWebDragDropFileHelper
+        Set pbMultiFile to True
+
+        Send RegisterDropTarget oGrupoBlanco C_WebDropOnControl
+        Send RegisterDropTarget oGrupoNegro  C_WebDropOnControl
+
+        Function OnFileDrop String sFileName Integer iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+            String sPath sSubCarpeta
+            If (Uppercase(Right(sFileName, 4)) <> ".PDF") Function_Return ""
+            If (iBytes > 1048576) Function_Return ""
+            If (hoDropTarget = oGrupoNegro) Begin
+                Move "negro" to sSubCarpeta
+            End
+            Else Begin
+                Move "blanco" to sSubCarpeta
+            End
+            Get RutaDestino of oSubirFiles sSubCarpeta sFileName to sPath
+            Function_Return sPath
+        End_Function
+
+        // Aviso al terminar cada subida
+        Procedure OnFileFinished String sFileName String sLocalPath
+            Forward Send OnFileFinished sFileName sLocalPath
+            Send ShowInfoBox of ghoWebApp ("PDF subido con exito: " + sFileName) "Subida correcta"
+        End_Procedure
+    End_Object
+
+End_Object
