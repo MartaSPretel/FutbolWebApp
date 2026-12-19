@@ -1,4 +1,29 @@
-Use cWebResourceManager.pkg
+﻿Use cWebResourceManager.pkg
 
 Object oWebResourceManager is a cWebResourceManager
+
+    // ===== Crear (si no existen) y registrar la carpeta de subida =====
+    Procedure End_Construct_Object
+        String sData sUploads
+        Boolean bExiste
+        Forward Send End_Construct_Object
+
+        Get psDataPath of (phoWorkspace(ghoApplication)) to sData
+        If (Right(sData, 1) <> "\") Move (sData + "\") to sData
+        Move (sData + "Uploads") to sUploads
+
+        // Crear carpetas solo si no existen (evita el error 4358)
+        File_Exist sUploads bExiste
+        If (not(bExiste)) Make_Directory sUploads
+
+        File_Exist (sUploads + "\blanco") bExiste
+        If (not(bExiste)) Make_Directory (sUploads + "\blanco")
+
+        File_Exist (sUploads + "\negro") bExiste
+        If (not(bExiste)) Make_Directory (sUploads + "\negro")
+
+        // Registrar (las subcarpetas blanco/negro heredan permiso)
+        Send RegisterUploadFolder sUploads
+    End_Procedure
+
 End_Object

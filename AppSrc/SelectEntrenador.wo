@@ -1,30 +1,148 @@
 ﻿Use cWebView.pkg
 Use cWebPanel.pkg
+Use cWebGroup.pkg
 Use cWebButton.pkg
 Use cWebList.pkg
 Use cWebColumn.pkg
+Use cWebCombo.pkg
 Use cWebMenuGroup.pkg 
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebColumnButton.pkg
+Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
 Use centrenadorDataDictionary.dd
+
+Open CodeMast
 
 Object oSelectEntrenador is a cWebView
 
+    Object oLiga_DD is a cligaDataDictionary
+        Procedure OnConstrain
+            Forward Send OnConstrain
+            Integer iLigaID
+            WebGet psValue of oNombreLiga_Combo to iLigaID
+            If (iLigaID > 0) Constrain liga.ID eq iLigaID
+        End_Procedure
+    End_Object
+
+    Object oEquipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oLiga_DD
+        Procedure OnConstrain
+            Forward Send OnConstrain
+            Integer iEquipoID
+            WebGet psValue of oNombreEquipo_Combo to iEquipoID
+            If (iEquipoID > 0) Constrain equipo.ID eq iEquipoID
+        End_Procedure
+    End_Object
+
     Object oEntrenador_DD is a centrenadorDataDictionary
+        Set DDO_Server to oEquipo_DD
+        Procedure OnConstrain
+            Forward Send OnConstrain
+            String sNac
+            WebGet psValue of oNacionalidad_Combo to sNac
+            If (sNac <> "") Constrain entrenador.Nacionalidad eq sNac
+        End_Procedure
     End_Object
     Set Main_DD to oEntrenador_DD
     Set Server  to oEntrenador_DD
 
     Set peWebViewStyle to wvsDrillDown
     Set peViewType to vtSelect
-    
     Set psCaption to "Entrenadores"
-
     Set piMaxWidth to 1024
-    Set piColumnCount to 6
+    Set piColumnCount to 12
+    WebSetResponsive piColumnCount rmTabletPortrait to 6
 
-    WebSetResponsive piColumnCount rmTabletPortrait to 3
+    Object oFiltros_Group is a cWebGroup
+        Set psCaption to "Filtros"
+        Set piColumnCount to 12
+        Set pbCollapsible to True
+
+        Object oNacionalidad_Combo is a cWebCombo
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+            Set psLabel to "Nacionalidad"
+            Set peLabelAlign to alignCenter
+            Procedure OnFill
+                Forward Send OnFill
+                Send AddComboItem "" "(Todas)"
+                Clear CodeMast
+                Move "NACION" to CodeMast.Type
+                Find GE CodeMast by 1
+                While ((Found) and (Trim(CodeMast.Type) = "NACION"))
+                    Send AddComboItem (Trim(CodeMast.Code)) (Trim(CodeMast.Description))
+                    Find GT CodeMast by 1
+                Loop
+            End_Procedure
+        End_Object
+
+        Object oNombreEquipo_Combo is a cWebCombo
+            Set piColumnSpan to 4
+            Set piColumnIndex to 4
+            Set psLabel to "Equipo"
+            Set peLabelAlign to alignCenter
+            Set pbAddEmptyItem to True
+            Procedure OnFill
+                Forward Send OnFill
+                Send AddComboItem (0) "(Todos)"
+                Send Request_Read of oEquipo_DD FIRST_RECORD equipo.File_Number 1
+                While (Found)
+                    Send AddComboItem (equipo.ID) (equipo.Nombre)
+                    Send Request_Read of oEquipo_DD NEXT_RECORD equipo.File_Number 1
+                Loop
+            End_Procedure
+        End_Object
+
+        Object oNombreLiga_Combo is a cWebCombo
+            Set piColumnSpan to 4
+            Set piColumnIndex to 8
+            Set psLabel to "Liga"
+            Set peLabelAlign to alignCenter
+            Set pbAddEmptyItem to True
+            Procedure OnFill
+                Forward Send OnFill
+                Send AddComboItem (0) "(Todas)"
+                Send Request_Read of oLiga_DD FIRST_RECORD liga.File_Number 1
+                While (Found)
+                    Send AddComboItem (liga.ID) (liga.Nombre)
+                    Send Request_Read of oLiga_DD NEXT_RECORD liga.File_Number 1
+                Loop
+            End_Procedure
+        End_Object
+
+        Object oBtnFiltrar is a cWebButton
+            Set psCaption to "Filtrar"
+            Set piColumnSpan to 3
+            Set piColumnIndex to 0
+            Procedure OnClick
+                Send Rebuild_Constraints of oLiga_DD
+                Send Rebuild_Constraints of oEquipo_DD
+                Send Rebuild_Constraints of oEntrenador_DD
+                Send Clear of oEntrenador_DD
+                Send Find of oEntrenador_DD FIRST_RECORD 1
+                Send GridRefresh of oList
+            End_Procedure
+        End_Object
+
+        Object oBtnLimpiar is a cWebButton
+            Set psCaption to "Limpiar"
+            Set piColumnSpan to 3
+            Set piColumnIndex to 3
+            Procedure OnClick
+                WebSet psValue of oNacionalidad_Combo to ""
+                WebSet psValue of oNombreEquipo_Combo to ""
+                WebSet psValue of oNombreLiga_Combo   to ""
+                Send Rebuild_Constraints of oLiga_DD
+                Send Rebuild_Constraints of oEquipo_DD
+                Send Rebuild_Constraints of oEntrenador_DD
+                Send Clear of oEntrenador_DD
+                Send Find of oEntrenador_DD FIRST_RECORD 1
+                Send GridRefresh of oList
+            End_Procedure
+        End_Object
+    End_Object
 
     Object oList is a cWebList
         Set pbFillHeight to True
@@ -34,7 +152,6 @@ Object oSelectEntrenador is a cWebView
         Set piSortColumn to 0
         Set pbShowHeader to False
 
-        // ===== Arreglo navegacion: registrar la ruta de la fila hacia la ficha =====
         WebRegisterPath ntNavigateForward oZoomEntrenador
 
         Object oColApellido is a cWebColumn
@@ -43,7 +160,7 @@ Object oSelectEntrenador is a cWebView
             Set psCSSClass to "RowCaption"
             Set peAlign to alignLeft
         End_Object 
-        
+
         Object oDetailButton is a cWebColumnButton
             Set piWidth to 45
             Set pbFixedWidth to True
@@ -52,19 +169,15 @@ Object oSelectEntrenador is a cWebView
             Set psBtnCssClass to "WebButtonIcon WebIcon_Info"
             Set peAlign to alignRight
             Set piListRowSpan to 2
-	    
             WebRegisterPath ntNavigateForward oZoomEntrenador
-
             Procedure OnClick
                 Send NavigatePath
             End_Procedure
-
             Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
                 Move True to NavigateData.bReadOnly
             End_Procedure
-
         End_Object 
-        
+
         Object oColNombre is a cWebColumn
             Entry_Item Entrenador.Nombre
             Set psCaption to "Nombre"
@@ -84,16 +197,15 @@ Object oSelectEntrenador is a cWebView
                 Case (NavigateData.eNavigateType=nfFromMain)
                     Send NavigateClose Self
                     Case Break
-                Case Else // must be nfUndefined
+                Case Else
                     Send NavigateForward of oZoomEntrenador Self
             Case End
         End_Procedure
 
         Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
         End_Procedure
-
     End_Object    
-    
+
     Object oActionGroup is a cWebMenuGroup
         Set psGroupName to "MainActions"
 
@@ -108,17 +220,13 @@ Object oSelectEntrenador is a cWebView
         Object oNewButton is a cWebMenuItem
             Set psCaption to C_$New
             Set psCSSClass to "WebClearMenuItem"
-            
             WebRegisterPath ntNavigateForward oZoomEntrenador
-
             Procedure OnClick
                 Send NavigatePath
             End_Procedure
-
             Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
                 Move True to NavigateData.bNewRecord
             End_Procedure
-
         End_Object 
 
         Object oFindTop is a cWebMenuItem
@@ -147,7 +255,7 @@ Object oSelectEntrenador is a cWebView
                 Case Break
             Case (NavigateData.eNavigateType=nfFromMain)
                 Case Break
-            Case Else // must be nfUndefined
+            Case Else
         Case End
     End_Procedure
 
